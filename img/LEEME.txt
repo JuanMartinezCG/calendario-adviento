@@ -1,0 +1,9 @@
+Pon aquí una imagen de cada personaje con ESTOS nombres exactos:
+
+  sebastian.jpg   evelynn.jpg   shadow.jpg   megatron.jpg
+  loki.jpg        bonnie.jpg    bambi.jpg     starfire.jpg
+  bayonetta.jpg   rosemon.jpg   xiao.jpg      beidou.jpg
+
+- Mejor cuadradas (ej. 400x400) y con la cara del personaje al centro.
+- Si alguna es .png, cambia la extensión en regalos.js (campo "imagen").
+- Si falta una imagen, la puerta muestra el emoji del personaje.
