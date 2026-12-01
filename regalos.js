@@ -143,9 +143,9 @@ window.PERSONAJES = {
                    (si no lo pones, suena el audio del personaje)
 */
 window.REGALOS = [
-  { dia: 1,  personaje: "starfire", tipo: "cupon",  emoji: "🍦", titulo: "Dia de Helado",
-    descripcion: "Ir por un helado Crack con todo lo que pidas",
-    condiciones: "Canjeable en cualquier momento y lugar." },
+  { dia: 1,  personaje: "sebastian", tipo: "ticket", emoji: "🍝", titulo: "Cena en tu lugar favorito",
+    descripcion: "Una cena para los dos donde tú digas. Invito yo.",
+    campo: "¿A dónde vamos?" },
 
   { dia: 2,  personaje: "loki", tipo: "ticket", emoji: "🎬", titulo: "Una película de tu elección",
     descripcion: "Entrada para ver la película que tú quieras, con palomitas incluidas. Sin quejas de mi parte. (puede ser peliculas de cine o en casa)",
@@ -155,9 +155,9 @@ window.REGALOS = [
     descripcion: "Úsalo en cualquier discusión y automáticamente tienes la razón.",
     condiciones: "Solo una vez. Úsalo con sabiduría." },
 
-  { dia: 4,  personaje: "sebastian", tipo: "ticket", emoji: "🍝", titulo: "Cena en tu lugar favorito",
-    descripcion: "Una cena para los dos donde tú digas. Invito yo.",
-    campo: "¿A dónde vamos?" },
+  { dia: 4,  personaje: "starfire", tipo: "cupon",  emoji: "🍦", titulo: "Dia de Helado",
+    descripcion: "Ir por un helado Crack con todo lo que pidas",
+    condiciones: "Canjeable en cualquier momento y lugar." },
 
   { dia: 5,  personaje: "evelynn", tipo: "cupon",  emoji: "💆‍♀️", titulo: "Masaje de 20 minutos",
     descripcion: "Espalda, pies o cabeza: tú eliges la zona y yo pongo las manos.",
@@ -177,8 +177,8 @@ window.REGALOS = [
   { dia: 9,  personaje: "bambi", tipo: "ticket", emoji: "✨", titulo: "Nueva idea",
     descripcion: "Una experiencia nueva juntos. hacer o ir a algo nuevo" },
 
-  { dia: 10, personaje: "bonnie", tipo: "cupon",  emoji: "", titulo: "",
-    descripcion: ""},
+  { dia: 10, personaje: "bonnie", tipo: "cupon",  emoji: "🍬", titulo: "La menta y el bombombum",
+    descripcion: "te ganaste una menta y un bombombum ¡felicidades!"},
 
   { dia: 11, personaje: "loki", tipo: "cupon",  emoji: "✅", titulo: "Un \"sí\" garantizado",
     descripcion: "Pídeme algo y la respuesta será sí. (Condiciones incluidas)",
@@ -188,10 +188,11 @@ window.REGALOS = [
   { dia: 12, personaje: "evelynn", tipo: "ticket", emoji: "😏", titulo: "Motel Pago",
     descripcion: "Pago el Motel para tener un encuentro interesante." },
 
-  { dia: 13, personaje: "Shadow", tipo: "cupon",  emoji: "", titulo: "",
-    descripcion: "" },
+  { dia: 13, personaje: "Shadow", tipo: "cupon",  emoji: "🃏", titulo: "comodín golden",
+    descripcion: "Un comodín que te da la posibilidad pedir o cambiar lo que quieras.",
+    condiciones: "Solo una vez. Úsalo con sabiduría." },
 
-  { dia: 14, personaje: "starfire", tipo: "ticket", emoji: "", titulo: "Libre de platos",
+  { dia: 14, personaje: "starfire", tipo: "ticket", emoji: "🍽️", titulo: "Libre de platos",
     descripcion: "Valido para no hacer deberes ni mover un dedo. yo me encargo de todo (incluye gaseosa)",},
     
   { dia: 15, personaje: "xiao", tipo: "cupon",  emoji: "💌", titulo: "Una carta a mano",
