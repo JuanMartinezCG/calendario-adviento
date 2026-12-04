@@ -180,13 +180,11 @@ window.REGALOS = [
   { dia: 10, personaje: "bonnie", tipo: "cupon",  emoji: "🍬", titulo: "La menta y el bombombum",
     descripcion: "te ganaste una menta y un bombombum ¡felicidades!"},
 
-  { dia: 11, personaje: "loki", tipo: "cupon",  emoji: "✅", titulo: "Un \"sí\" garantizado",
-    descripcion: "Pídeme algo y la respuesta será sí. (Condiciones incluidas)",
-    campo: "¿Qué me pides?",
-    condiciones: "Dentro de lo razonable" },
+  { dia: 11, personaje: "xiao", tipo: "cupon",  emoji: "💌", titulo: "Una carta a mano",
+    descripcion: "Te escribo una carta de mi puño y letra. Con todo lo que a veces no digo." },
 
-  { dia: 12, personaje: "evelynn", tipo: "ticket", emoji: "😏", titulo: "Motel Pago",
-    descripcion: "Pago el Motel para tener un encuentro interesante." },
+  { dia: 12, personaje: "beidou", tipo: "ticket", emoji: "☕", titulo: "Café y merienda",
+    descripcion: "Una tarde de café, pan dulce y plática en el lugar que elijas." },
 
   { dia: 13, personaje: "Shadow", tipo: "cupon",  emoji: "🃏", titulo: "comodín golden",
     descripcion: "Un comodín que te da la posibilidad pedir o cambiar lo que quieras.",
@@ -195,11 +193,13 @@ window.REGALOS = [
   { dia: 14, personaje: "starfire", tipo: "ticket", emoji: "🍽️", titulo: "Libre de platos",
     descripcion: "Valido para no hacer deberes ni mover un dedo. yo me encargo de todo (incluye gaseosa)",},
     
-  { dia: 15, personaje: "xiao", tipo: "cupon",  emoji: "💌", titulo: "Una carta a mano",
-    descripcion: "Te escribo una carta de mi puño y letra. Con todo lo que a veces no digo." },
-
-  { dia: 16, personaje: "beidou", tipo: "ticket", emoji: "☕", titulo: "Café y merienda",
-    descripcion: "Una tarde de café, pan dulce y plática en el lugar que elijas." },
+    { dia: 15, personaje: "loki", tipo: "cupon",  emoji: "✅", titulo: "Un \"sí\" garantizado",
+    descripcion: "Pídeme algo y la respuesta será sí. (Condiciones incluidas)",
+    campo: "¿Qué me pides?",
+    condiciones: "Dentro de lo razonable" },
+  
+  { dia: 16, personaje: "evelynn", tipo: "ticket", emoji: "😏", titulo: "Motel Pago",
+    descripcion: "Pago el Motel para tener un encuentro interesante." },
 
   { dia: 17, personaje: "bayonetta", tipo: "cupon",  emoji: "🎁", titulo: "Cita sorpresa",
     descripcion: "Yo lo planeo todo. Tú solo te arreglas y te dejas llevar." },
