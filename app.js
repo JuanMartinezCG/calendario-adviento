@@ -282,26 +282,61 @@
     vozHablando = on;
     document.querySelector("#modal .t-avatar")?.classList.toggle("hablando", on);
     const b = document.getElementById("btn-voz");
-    if (b) b.textContent = on ? "⏹️ Detener" : `🔊 Escuchar a ${b.dataset.nombre}`;
+    if (b) b.textContent = on ? "⏹️ Detener" : `🔊 ${b.dataset.etiqueta}`;
+    if (!on) actualizarEscena(-1);
   }
 
   function callar() {
+    cancelAnimationFrame(sincroEscena);
     if (audioActual) { audioActual.pause(); audioActual = null; }
     marcarHablando(false);
   }
 
+  // Conversaciones: ilumina al personaje que habla y su línea de texto
+  let sincroEscena = 0;
+  let conversacionActual = null;
+  function lineaEn(conv, t) {
+    let k = -1;
+    conv.forEach((l, i) => { if (t >= l.desde) k = i; });
+    return k;
+  }
+  function actualizarEscena(k) {
+    const escena = document.querySelector("#modal .t-escena");
+    if (!escena) return;
+    const conv = conversacionActual || [];
+    const quien = k >= 0 ? conv[k]?.personaje : null;
+    escena.classList.toggle("en-vivo", k >= 0);
+    escena.querySelectorAll(".escena-p").forEach((n) => n.classList.toggle("activo", n.dataset.personaje === quien));
+    escena.querySelectorAll(".escena-linea").forEach((n, i) => {
+      const activa = i === k;
+      if (activa && !n.classList.contains("activo")) n.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      n.classList.toggle("activo", activa);
+      n.classList.toggle("dicha", k >= 0 && i < k);
+    });
+  }
+
   // Sin audio → el personaje no dice nada
-  function hablar(r) {
+  function hablar(r, desde = 0) {
     callar();
     const archivo = archivoAudio(r);
     if (!archivo) return;
     const a = new Audio(encodeURI(archivo));
     audioActual = a;
+    conversacionActual = r.conversacion || null;
     marcarHablando(true);
-    const fin = () => { if (audioActual === a) { audioActual = null; marcarHablando(false); } };
+    const fin = () => { if (audioActual === a) { audioActual = null; cancelAnimationFrame(sincroEscena); marcarHablando(false); } };
     a.onended = fin;
     a.onerror = () => { console.warn("No se pudo cargar el audio:", archivo); fin(); };
+    if (desde) a.currentTime = desde;
     a.play().catch((e) => { console.warn("El navegador no dejó reproducir el audio:", e.name); fin(); });
+    if (r.conversacion) {
+      const paso = () => {
+        if (audioActual !== a) return;
+        actualizarEscena(lineaEn(r.conversacion, a.currentTime));
+        sincroEscena = requestAnimationFrame(paso);
+      };
+      sincroEscena = requestAnimationFrame(paso);
+    }
   }
 
   function pintarBotonVoz() {
@@ -333,6 +368,53 @@
     }
   }
 
+  /* ---------- Escena de conversación (varios personajes) ---------- */
+  const elenco = (r) => [...new Set(r.conversacion.map((l) => l.personaje))].map((k) => [k, { ...TEMA_BASE, ...(PERSONAJES[k] || {}) }]);
+  const nombreCorto = (p) => p.corto || p.nombre;
+  function listaNombres(nombres) {
+    return nombres.length > 1 ? nombres.slice(0, -1).join(", ") + " y " + nombres[nombres.length - 1] : nombres[0] || "";
+  }
+
+  function crearEscena(r) {
+    const escena = el("div", "t-escena");
+    const fotos = el("div", "escena-fotos");
+    for (const [k, p] of elenco(r)) {
+      const caja = el("div", "escena-p");
+      caja.dataset.personaje = k;
+      aplicarTema(caja, p);
+      const av = el("div", "escena-avatar", p.emoji);
+      const foto = imagenPersonaje(p);
+      if (foto) av.append(foto);
+      caja.append(av, el("span", "escena-nombre", nombreCorto(p)));
+      fotos.append(caja);
+    }
+    escena.append(fotos);
+
+    if (puedeHablar(r)) {
+      const etiqueta = "Escuchar la conversación";
+      const bVoz = el("button", "t-voz", vozHablando ? "⏹️ Detener" : `🔊 ${etiqueta}`);
+      bVoz.id = "btn-voz";
+      bVoz.dataset.etiqueta = etiqueta;
+      bVoz.addEventListener("click", () => (vozHablando ? callar() : hablar(r)));
+      escena.append(bVoz);
+    }
+
+    const texto = el("ol", "escena-texto");
+    r.conversacion.forEach((l) => {
+      const p = { ...TEMA_BASE, ...(PERSONAJES[l.personaje] || {}) };
+      const li = el("li", "escena-linea");
+      aplicarTema(li, p);
+      const quien = el("strong", null, nombreCorto(p));
+      if (l.nota) quien.append(el("em", null, ` (${l.nota})`));
+      li.append(quien, el("span", null, l.texto));
+      li.title = "Escuchar desde aquí";
+      li.addEventListener("click", () => hablar(r, l.desde));
+      texto.append(li);
+    });
+    escena.append(texto);
+    return escena;
+  }
+
   function abrirModal(r) {
     const datos = info(r.dia);
     const p = personaje(r);
@@ -349,7 +431,9 @@
     if (sello) t.append(el("span", "t-sello", typeof sello === "function" ? sello(p) : sello));
     t.append(el("span", "t-etiqueta", (r.tipo === "ticket" ? "TICKET" : "CUPÓN") + " · DÍA " + r.dia));
 
-    if (p.nombre) {
+    if (r.conversacion?.length) {
+      t.append(crearEscena(r));
+    } else if (p.nombre) {
       const pres = el("div", "t-personaje");
       const avatar = el("div", "t-avatar");
       avatar.append(el("span", null, p.emoji));
@@ -361,9 +445,10 @@
       textos.append(el("strong", null, `${p.nombre} te trae:`));
       if (p.frase) textos.append(el("em", null, `“${p.frase}”`));
       if (puedeHablar(r)) {
-        const bVoz = el("button", "t-voz", vozHablando ? "⏹️ Detener" : `🔊 Escuchar a ${p.nombre.split(" ")[0]}`);
+        const etiqueta = `Escuchar a ${p.corto || p.nombre.split(" ")[0]}`;
+        const bVoz = el("button", "t-voz", vozHablando ? "⏹️ Detener" : `🔊 ${etiqueta}`);
         bVoz.id = "btn-voz";
-        bVoz.dataset.nombre = p.nombre.split(" ")[0];
+        bVoz.dataset.etiqueta = etiqueta;
         bVoz.addEventListener("click", () => (vozHablando ? callar() : hablar(r)));
         textos.append(bVoz);
       }
@@ -408,6 +493,7 @@
 
     caja.append(t, acciones, nota);
     modal.hidden = false;
+    if (r.conversacion && vozHablando && audioActual) actualizarEscena(lineaEn(r.conversacion, audioActual.currentTime));
     caja.parentElement.scrollTop = 0;
   }
 
@@ -727,6 +813,9 @@
       ]);
     } catch {}
     const [avatar, fondo] = await Promise.all([cargarImagen(p.imagen), cargarImagen(p.fondo)]);
+    // Conversación: se dibujan todos los personajes que participan
+    const grupo = r.conversacion?.length ? elenco(r).map(([, q]) => q) : null;
+    const fotosGrupo = grupo ? await Promise.all(grupo.map((q) => cargarImagen(q.imagen))) : [];
 
     // Primera pasada para medir cuánto texto hay; si no cabe, la imagen crece.
     const fin = dibujar(document.createElement("canvas").getContext("2d"), 1350);
@@ -794,7 +883,33 @@
       ctx.fillStyle = "#fff"; ctx.fillText(etiqueta, W / 2, cy);
       cy += 50;
 
-      if (p.nombre) {
+      if (grupo) {
+        // Fila con todos los personajes de la conversación
+        const n = grupo.length, R = Math.min(90, (w - 2 * M) / n / 2 - 12);
+        const paso = (w - 2 * M) / n, ay = cy + R + 10;
+        grupo.forEach((q, i) => {
+          const ax = x + M + paso * (i + 0.5);
+          ctx.save();
+          ctx.beginPath(); ctx.arc(ax, ay, R, 0, Math.PI * 2); ctx.closePath();
+          const ga = ctx.createLinearGradient(ax - R, ay - R, ax + R, ay + R);
+          ga.addColorStop(0, q.c1); ga.addColorStop(1, q.c2);
+          ctx.fillStyle = ga; ctx.fill(); ctx.clip();
+          if (fotosGrupo[i]) dibujarCubriendo(ctx, fotosGrupo[i], ax - R, ay - R, 2 * R, 2 * R);
+          else { ctx.font = `${Math.round(R)}px ${FUENTE_EMOJI}`; ctx.textBaseline = "middle"; ctx.fillText(q.emoji, ax, ay + 4); ctx.textBaseline = "alphabetic"; }
+          ctx.restore();
+          ctx.lineWidth = 7; ctx.strokeStyle = q.acento;
+          ctx.beginPath(); ctx.arc(ax, ay, R, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = p.tinta; ctx.font = `700 26px ${CUERPO}`;
+          ctx.fillText(nombreCorto(q), ax, ay + R + 38);
+        });
+        cy = ay + R + 104;
+        ctx.fillStyle = p.tinta;
+        ctx.font = `700 36px ${CUERPO}`;
+        for (const l of lineas(ctx, `${listaNombres(grupo.map(nombreCorto))} te traen:`, w - 2 * M)) {
+          ctx.fillText(l, W / 2, cy); cy += 46;
+        }
+        cy += 54;
+      } else if (p.nombre) {
         // Avatar del personaje
         if (p.marco === "comic") cy += 36; // espacio para el estallido
         const R = 110, ax = W / 2, ay = cy + R;

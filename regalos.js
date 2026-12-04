@@ -33,7 +33,7 @@ window.CONFIG = {
 */
 window.PERSONAJES = {
   sebastian: {
-    nombre: "Sebastián Michaelis", imagen: "img/sebastian.jpg", emoji: "🕴️",
+    nombre: "Sebastián Michaelis", corto: "Sebastián", imagen: "img/sebastian.jpg", emoji: "🕴️",
     audio: "audio/sebastian michaelis.mp3",
     frase: "Por supuesto, señorita Nay. Su deseo es una orden. Después de todo ¿qué clase de mayordomo sería?",
     c1: "#7a1424", c2: "#0d0a10", acento: "#c9a54a", papel: "#17121b", tinta: "#efe4cc", titulo: "#c9a54a",
@@ -228,5 +228,17 @@ window.REGALOS = [
 
   { dia: 24, personaje: "bambi", tipo: "ticket", emoji: "🎄", titulo: "Nochebuena contigo",
     descripcion: "El último regalo es el más importante: pasar esta noche juntos. Te amo. ❤️",
-    condiciones: "Válido para siempre." },
+    condiciones: "Válido para siempre.",
+    // Conversación: el audio suena y se ilumina quien habla.
+    // "desde" = segundo del audio en que empieza a hablar ese personaje.
+    audio: "audio/dia-24.mp3",
+    conversacion: [
+      { personaje: "loki",      desde: 0.0,  texto: "¡Oh, Nay! Tengo algo especial para ti." },
+      { personaje: "sebastian", desde: 4.3,  texto: "Señor Loki, le pido que respete su turno. Señorita Nay, ¡feliz Navidad! Siempre a su orden." },
+      { personaje: "Shadow",    desde: 11.5, texto: "¡Basta! ¿Tanto ruido para tan poco? Nay, disfruta tus regalos. Te lo has ganado." },
+      { personaje: "loki",      desde: 18.0, texto: "Vaya... ¿Shadow siendo amable? ¡Qué sorpresa!", nota: "con sarcasmo" },
+      { personaje: "Shadow",    desde: 21.3, texto: "¡Loki! Repite eso y te arrepentirás." },
+      { personaje: "bambi",     desde: 25.1, texto: "Ja, ja. Tranquilos, muchachos. Nay, ¡que sea una Navidad inolvidable!", nota: "riendo" },
+    ],
+  },
 ];
